@@ -1,0 +1,204 @@
+import numpy as np
+import SimpleITK as sitk
+
+from PIL import Image
+from radiomics import glcm, glrlm
+
+
+def pyradiomics_glcm(image_array, low_bound, high_bound, bin_count, symmetricalGLCM, angle=None, distance=1):
+    """
+    Calculate GLCM (Gray Level Co-occurrence Matrix) features.
+   
+    Parameters:
+    -----------
+    image_array : numpy.ndarray
+        Input image array
+    low_bound : float
+        Lower bound for binning
+    high_bound : float
+        Upper bound for binning
+    bin_count : int
+        Number of bins for discretization
+    symmetricalGLCM : bool
+        Whether to use symmetrical GLCM
+    angle : list or None, optional
+        Direction vector [row_offset, col_offset]. 
+        - None: All angles, uses distance parameter
+        - [row_offset, col_offset]: Specific direction, distance computed from angle
+    distance : int, optional
+        Distance for GLCM calculation. Only used when angle=None. Default is 1.
+        
+    Returns:
+    --------
+    tuple: (P_glcm, features)
+        - P_glcm : numpy.ndarray - GLCM matrix
+        - features : dict - GLCM feature values
+    """
+    
+    # Validate angle
+    if angle is not None and (not isinstance(angle, (list, tuple)) or len(angle) != 2):
+        raise ValueError(f"Angle must be None or a list/tuple of 2 elements [row_offset, col_offset]")
+    
+    # Setup image and mask
+    image = sitk.GetImageFromArray(image_array)
+    mask = sitk.GetImageFromArray(np.ones(image_array.shape, dtype=np.int32))
+    
+    # Initialize GLCM calculator
+    settings = {
+        'lowBound': low_bound,
+        'highBound': high_bound,
+        'binCount': bin_count,
+        'symmetricalGLCM': symmetricalGLCM,
+        'force2D': False,
+    }
+    
+    # Add distance based on angle or parameter
+    if angle is not None:
+        settings['distances'] = [max(abs(angle[0]), abs(angle[1]))]
+    else:
+        settings['distances'] = [distance]
+    
+    glcm_calc = glcm.RadiomicsGLCM(image, mask, **settings)
+    glcm_calc.enableAllFeatures()
+    glcm_calc.execute()
+    
+    # Handle angle selection
+    if angle is not None:
+        # Find and select specific angle
+        angle_idx = None
+        for idx, angle_vals in enumerate(glcm_calc.angles):
+            if np.array_equal(angle_vals, angle):
+                angle_idx = idx
+                break
+        
+        if angle_idx is None:
+            raise ValueError(f"Angle {angle} not found in {glcm_calc.angles}")
+            
+        # Select specific angle matrix
+        glcm_calc.P_glcm = glcm_calc.P_glcm[0, :, :, angle_idx][None, :, :, None]
+        
+        # print(f"Available angles: {glcm_calc.angles}")
+        # print(f"Selected angle: {angle} (row_offset, col_offset) at index {angle_idx}")
+    else:
+        print(f"Calculating mean features across all angles with distance {distance}")
+    
+    # Calculate coefficients and extract features
+    glcm_calc._calculateCoefficients()
+    
+    features = {
+        'Autocorrelation': glcm_calc.getAutocorrelationFeatureValue(),
+        'JointAverage': glcm_calc.getJointAverageFeatureValue(),
+        'ClusterProminence': glcm_calc.getClusterProminenceFeatureValue(),
+        'ClusterShade': glcm_calc.getClusterShadeFeatureValue(),
+        'ClusterTendency': glcm_calc.getClusterTendencyFeatureValue(),
+        'Contrast': glcm_calc.getContrastFeatureValue(),
+        'Correlation': glcm_calc.getCorrelationFeatureValue(),
+        'DifferenceAverage': glcm_calc.getDifferenceAverageFeatureValue(),
+        'DifferenceEntropy': glcm_calc.getDifferenceEntropyFeatureValue(),
+        'DifferenceVariance': glcm_calc.getDifferenceVarianceFeatureValue(),
+        'JointEnergy': glcm_calc.getJointEnergyFeatureValue(),
+        'JointEntropy': glcm_calc.getJointEntropyFeatureValue(),
+        'Imc1': glcm_calc.getImc1FeatureValue(),
+        'Imc2': glcm_calc.getImc2FeatureValue(),
+        'Idm': glcm_calc.getIdmFeatureValue(),
+        'MCC': glcm_calc.getMCCFeatureValue(),
+        'Idmn': glcm_calc.getIdmnFeatureValue(),
+        'Id': glcm_calc.getIdFeatureValue(),
+        'Idn': glcm_calc.getIdnFeatureValue(),
+        'InverseVariance': glcm_calc.getInverseVarianceFeatureValue(),
+        'MaximumProbability': glcm_calc.getMaximumProbabilityFeatureValue(),
+        'SumAverage': glcm_calc.getSumAverageFeatureValue(),
+        'SumEntropy': glcm_calc.getSumEntropyFeatureValue(),
+        'SumSquares': glcm_calc.getSumSquaresFeatureValue()
+    }
+    
+    return glcm_calc.P_glcm, features
+
+def pyradiomics_glrlm(image_array, low_bound, high_bound, bin_count, angle=None):
+    """
+    Calculate GLRLM (Gray Level Run Length Matrix) features.
+   
+    Parameters:
+    -----------
+    image_array : numpy.ndarray
+        Input image array
+    low_bound : float
+        Lower bound for binning
+    high_bound : float
+        Upper bound for binning
+    bin_count : int
+        Number of bins for discretization
+    angle : list or None, optional
+        Direction vector [row, col]. Options:
+        - None: All angles, return mean values
+        - [1, 1]: Diagonal down-right (↘)
+        - [1, 0]: Vertical down (↓)
+        - [1, -1]: Diagonal down-left (↙)
+        - [0, 1]: Horizontal right (→)
+        
+    Returns:
+    --------
+    tuple: (P_glrlm, features)
+        - P_glrlm : numpy.ndarray - GLRLM matrix
+        - features : dict - GLRLM feature values
+    """
+    
+    # Validate angle
+    valid_angles = [[1, 1], [1, 0], [1, -1], [0, 1]]
+    if angle is not None and angle not in valid_angles:
+        raise ValueError(f"Invalid angle {angle}. Must be None or one of {valid_angles}")
+    
+    # Setup image and mask
+    image = sitk.GetImageFromArray(image_array)
+    mask = sitk.GetImageFromArray(np.ones(image_array.shape, dtype=np.int32))
+    
+    # Initialize GLRLM calculator
+    settings = {'binCount': bin_count, 'lowBound': low_bound, 'highBound': high_bound, 'force2D': False}
+    glrlm_calc = glrlm.RadiomicsGLRLM(image, mask, **settings)
+    glrlm_calc.enableAllFeatures()
+    glrlm_calc.execute()
+    
+    # Handle angle selection
+    if angle is not None:
+        # Find and select specific angle
+        angle_idx = None
+        for idx, angle_vals in enumerate(glrlm_calc.angles):
+            if np.array_equal(angle_vals, angle):
+                angle_idx = idx
+                break
+        
+        if angle_idx is None:
+            raise ValueError(f"Angle {angle} not found in {glrlm_calc.angles}")
+            
+        # Select specific angle matrix
+        glrlm_calc.P_glrlm = glrlm_calc.P_glrlm[0, :, :, angle_idx][None, :, :, None]
+        
+        # Direction mapping for display
+        arrows = {(1,1): "↘", (1,0): "↓", (1,-1): "↙", (0,1): "→"}
+        # print(f"Selected angle: {angle} {arrows.get(tuple(angle), '')}")
+    else:
+        print("Calculating mean features across all angles")
+    
+    # Calculate coefficients and extract features
+    glrlm_calc._calculateCoefficients()
+    
+    features = {
+        'ShortRunEmphasis': glrlm_calc.getShortRunEmphasisFeatureValue(),
+        'LongRunEmphasis': glrlm_calc.getLongRunEmphasisFeatureValue(),
+        'GrayLevelNonUniformity': glrlm_calc.getGrayLevelNonUniformityFeatureValue(),
+        'GrayLevelNonUniformityNormalized': glrlm_calc.getGrayLevelNonUniformityNormalizedFeatureValue(),
+        'RunLengthNonUniformity': glrlm_calc.getRunLengthNonUniformityFeatureValue(),
+        'RunLengthNonUniformityNormalized': glrlm_calc.getRunLengthNonUniformityNormalizedFeatureValue(),
+        'RunPercentage': glrlm_calc.getRunPercentageFeatureValue(),
+        'GrayLevelVariance': glrlm_calc.getGrayLevelVarianceFeatureValue(),
+        'RunVariance': glrlm_calc.getRunVarianceFeatureValue(),
+        'RunEntropy': glrlm_calc.getRunEntropyFeatureValue(),
+        'LowGrayLevelRunEmphasis': glrlm_calc.getLowGrayLevelRunEmphasisFeatureValue(),
+        'HighGrayLevelRunEmphasis': glrlm_calc.getHighGrayLevelRunEmphasisFeatureValue(),
+        'ShortRunLowGrayLevelEmphasis': glrlm_calc.getShortRunLowGrayLevelEmphasisFeatureValue(),
+        'ShortRunHighGrayLevelEmphasis': glrlm_calc.getShortRunHighGrayLevelEmphasisFeatureValue(),
+        'LongRunLowGrayLevelEmphasis': glrlm_calc.getLongRunLowGrayLevelEmphasisFeatureValue(),
+        'LongRunHighGrayLevelEmphasis': glrlm_calc.getLongRunHighGrayLevelEmphasisFeatureValue()
+    }
+    
+    return glrlm_calc.P_glrlm, features
