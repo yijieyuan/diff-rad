@@ -23,6 +23,8 @@ For better flexibility in PyRadiomics usage, we modify the PyRadiomics code to p
 
 All modifications are documented in `MODIFICATION.MD`. 
 
+**Installation:** If you want to use this modified PyRadiomics, you need to uninstall your previous PyRadiomics installation and reinstall this modified version. Refer to the installation steps for Windows in `MODIFICATION.md`.
+
 Please refer to `./pyradiomics_api.py` and `./test/{glcm,glrlm}/test_featurecomputer.ipynb` for usage examples of the modified package for image binning and GLCM/GLRLM feature computation. 
 
 ## Project Structure
@@ -44,9 +46,9 @@ Please refer to `./pyradiomics_api.py` and `./test/{glcm,glrlm}/test_featurecomp
 
 ## Citation
 
-Yuan, Yijie, et al. "End-to-end Deep Learning Restoration of GLCM Features from Blurred and Noisy Images." *Medical Imaging 2024: Computer-Aided Diagnosis*, edited by Weijie Chen and Susan M. Astley, vol. 12927, SPIE, 2024, pp. 129271C, doi:10.1117/12.3006205.
+Yuan, Yijie, et al. "End-to-end Deep Learning Restoration of GLCM Features from Blurred and Noisy Images." *Medical Imaging 2024: Computer-Aided Diagnosis*, vol. 12927, SPIE, 2024, pp. 129271C, doi:10.1117/12.3006205.
 
-Yuan, Yijie, et al. "Recovery of GLRLM Features in Degraded Images Using Deep Learning and Image Property Models." *Medical Imaging 2025: Image Processing*, edited by Olivier Colliot and Jhimli Mitra, vol. 13406, SPIE, 2025, pp. 134062B, doi:10.1117/12.3047257.
+Yuan, Yijie, et al. "Recovery of GLRLM Features in Degraded Images Using Deep Learning and Image Property Models." *Medical Imaging 2025: Image Processing*, vol. 13406, SPIE, 2025, pp. 134062B, doi:10.1117/12.3047257.
 
 ## License
 
