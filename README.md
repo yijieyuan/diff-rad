@@ -1,0 +1,62 @@
+# DiffRad
+
+A differentiable computing package for radiomics feature extraction from medical images.
+
+## Differentiable Radiomics Computing
+
+### Currently Supported Features
+
+- **GLCM** (Gray Level Co-occurrence Matrix)
+- **GLRLM** (Gray Level Run Length Matrix) - *Upcoming*
+- **Histogram** - *Upcoming*
+
+Refer to `./test/` for example usage.
+
+## Modified PyRadiomics
+
+For better flexibility in PyRadiomics usage, we modify the PyRadiomics code to provide:
+
+1. **Access to intermediate computation steps** - Access to matrices before feature computation
+2. **Direction-specific feature computation** - Compute features for individual directions rather than using averaged values across all directions. PyRadiomics computes GLCM and GLRLM using 4 directions with distance 1 by default; use `angle=None` to replicate this behavior.
+3. **Customized image discretization** - Enhanced control over binning parameters
+4. **Full mask support** - Allow complete mask usage (fixed in PyRadiomics 3.1.0)
+
+All modifications are documented in `MODIFICATION.MD`. 
+
+Please refer to `./pyradiomics_api.py` and `./test/{glcm,glrlm}/test_featurecomputer.ipynb` for usage examples of the modified package for image binning and GLCM/GLRLM feature computation. 
+
+## Project Structure
+
+```
+./
+├── img/                          # Example demonstration images
+├── pyradiomics-master/           # Modified PyRadiomics package
+├── diffglcm.py                     # Proposed differentiable GLCM algorithm
+├── kdeglcm.py                    # KDE-based GLCM implementation
+└── test/
+    ├── glcm/
+    │   ├── test_feature_computing.ipynb   # Validate differentiable GLCM implementation
+    │   ├── test_gradients.ipynb          # Verify gradient computation
+    │   └── test_speed.ipynb              # Batch processing speed comparisons
+    └── glrlm/
+        └── test_feature_computing.ipynb  # Validate GLRLM features against baseline results
+```
+
+## Citation
+
+Yuan, Yijie, et al. "End-to-end Deep Learning Restoration of GLCM Features from Blurred and Noisy Images." *Medical Imaging 2024: Computer-Aided Diagnosis*, edited by Weijie Chen and Susan M. Astley, vol. 12927, SPIE, 2024, pp. 129271C, doi:10.1117/12.3006205.
+
+Yuan, Yijie, et al. "Recovery of GLRLM Features in Degraded Images Using Deep Learning and Image Property Models." *Medical Imaging 2025: Image Processing*, edited by Olivier Colliot and Jhimli Mitra, vol. 13406, SPIE, 2025, pp. 134062B, doi:10.1117/12.3047257.
+
+## License
+
+[![CC BY-NC-SA 4.0][cc-by-nc-sa-shield]][cc-by-nc-sa]
+
+This work is licensed under a
+[Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License][cc-by-nc-sa].
+
+[![CC BY-NC-SA 4.0][cc-by-nc-sa-image]][cc-by-nc-sa]
+
+[cc-by-nc-sa]: http://creativecommons.org/licenses/by-nc-sa/4.0/
+[cc-by-nc-sa-image]: https://licensebuttons.net/l/by-nc-sa/4.0/88x31.png
+[cc-by-nc-sa-shield]: https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg
