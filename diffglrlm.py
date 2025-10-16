@@ -5,7 +5,7 @@ import torch.nn.functional as F
 from einops import rearrange
 
 class DiffGLRLM(nn.Module):
-    def __init__(self, low_bound=0, high_bound=1, Ng=32, Nr=128, alpha1=100, alpha2=10, batch_size=1, differentiable=False):
+    def __init__(self, low_bound=0, high_bound=1, Ng=32, Nr=128, alpha1=100, alpha2=10, batch_size=1, differentiable=True):
         """
         Differentiable Grey Level Run Length Matrix (GLRLM) computation with feature extraction.
 
@@ -55,7 +55,7 @@ class DiffGLRLM(nn.Module):
             kernel_j = torch.ones([kernel_size], dtype=torch.float32, device=self.device)
             self.all_kernels.append(kernel_j)
             
-    def compute_glrlm(self, x, offset_r, offset_c, differentiable=False):
+    def compute_glrlm(self, x, offset_r, offset_c):
         """
         Compute the GLRLM for the input tensor.
         
@@ -70,7 +70,6 @@ class DiffGLRLM(nn.Module):
 
         batch_size = x.shape[0]
         device = x.device
-        self.differentiable = differentiable if differentiable is not None else self.differentiable
         assert batch_size == self.batch_size, "Batch size mismatch. Please re-initialize the module with the correct batch size."
         assert (offset_r, offset_c) in [(0, 1), (1, 0), (1, 1), (1, -1)], "Only four directions are supported: (0,1), (1,0), (1,1), and (1,-1)."
 
@@ -97,7 +96,7 @@ class DiffGLRLM(nn.Module):
         x = x.repeat(1, self.Ng, 1, 1)
         
         accum_mask = x - self.shift_matrix_dict[batch_size]
-        if not differentiable:
+        if not self.differentiable:
             accum_mask = (accum_mask >= 0).float()
         else:
             accum_mask = torch.sigmoid(self.alpha1 * accum_mask)
@@ -146,7 +145,7 @@ class DiffGLRLM(nn.Module):
             eroded = F.conv2d(padded_masks, self.all_kernels[j-1].view(1, 1, 1, kernel_size))
             eroded = eroded - j
 
-            if differentiable:
+            if self.differentiable:
                 eroded = torch.sigmoid(self.alpha2 * (eroded - 0.5))
             else:
                 eroded[eroded < 0.5] = 0
@@ -240,7 +239,7 @@ class DiffGLRLM(nn.Module):
 
         return features.float() # [Batch, 16]
 
-    def forward(self, x, offset_r, offset_c, differentiable=False):
+    def forward(self, x, offset_r, offset_c):
         """
         Complete forward pass to compute GLRLM and extract features.
         
@@ -255,7 +254,7 @@ class DiffGLRLM(nn.Module):
                 - features: GLRLM features of shape [batch_size, 16,]
         """
         # Compute GLRLM
-        glrlm = self.compute_glrlm(x, offset_r, offset_c, differentiable)
+        glrlm = self.compute_glrlm(x, offset_r, offset_c)
 
         # Compute features from GLRLM
         features = self.compute_features(glrlm)

@@ -2,7 +2,76 @@ import numpy as np
 import SimpleITK as sitk
 
 from PIL import Image
-from radiomics import glcm, glrlm
+from radiomics import firstorder, glcm, glrlm
+
+def pyradiomics_firstorder(image_array, low_bound, high_bound, bin_count, voxel_array_shift=0):
+    """
+    Calculate first-order features from image array.
+   
+    Parameters:
+    -----------
+    image_array : numpy.ndarray
+        Input image array
+    low_bound : float
+        Lower bound for binning
+    high_bound : float
+        Upper bound for binning
+    bin_count : int
+        Number of bins for discretization
+    voxel_array_shift : int, optional
+        Shift value added to intensities to prevent negative values in Energy/RMS.
+        Default is 0. For CT data with negative values, consider setting to fixed value (e.g., 2000).
+        Here we don't need it as we pre-normalize to [0, 1].
+
+    Returns:
+    --------
+    tuple: (discretized_image_array, features)
+        - discretized_image_array : numpy.ndarray - Discretized image array (binned)
+        - features : dict - First-order feature values
+    """
+    
+    # Setup image and mask
+    image = sitk.GetImageFromArray(image_array)
+    mask = sitk.GetImageFromArray(np.ones(image_array.shape, dtype=np.int32))
+    
+    # Initialize calculator with first-order settings
+    settings = {
+        'lowBound': low_bound,
+        'highBound': high_bound,
+        'binCount': bin_count,
+        'voxelArrayShift': voxel_array_shift,
+        'force2D': False,
+    }
+    
+    firstorder_calc = firstorder.RadiomicsFirstOrder(image, mask, **settings)
+    firstorder_calc.enableAllFeatures()
+    firstorder_calc.execute()
+    
+    # Extract all first-order features
+    features = {
+        'Energy': firstorder_calc.getEnergyFeatureValue(),
+        'TotalEnergy': firstorder_calc.getTotalEnergyFeatureValue(),
+        'Entropy': firstorder_calc.getEntropyFeatureValue(),
+        'Minimum': firstorder_calc.getMinimumFeatureValue(),
+        'Percentile10': firstorder_calc.get10PercentileFeatureValue(),
+        'Percentile90': firstorder_calc.get90PercentileFeatureValue(),
+        'Maximum': firstorder_calc.getMaximumFeatureValue(),
+        'Mean': firstorder_calc.getMeanFeatureValue(),
+        'Median': firstorder_calc.getMedianFeatureValue(),
+        'InterquartileRange': firstorder_calc.getInterquartileRangeFeatureValue(),
+        'Range': firstorder_calc.getRangeFeatureValue(),
+        'MeanAbsoluteDeviation': firstorder_calc.getMeanAbsoluteDeviationFeatureValue(),
+        'RobustMeanAbsoluteDeviation': firstorder_calc.getRobustMeanAbsoluteDeviationFeatureValue(),
+        'RootMeanSquared': firstorder_calc.getRootMeanSquaredFeatureValue(),
+        'StandardDeviation': firstorder_calc.getStandardDeviationFeatureValue(),
+        'Skewness': firstorder_calc.getSkewnessFeatureValue(),
+        'Kurtosis': firstorder_calc.getKurtosisFeatureValue(),
+        'Variance': firstorder_calc.getVarianceFeatureValue(),
+        'Uniformity': firstorder_calc.getUniformityFeatureValue(),
+    }
+    
+    # Return discretized histogram and features
+    return firstorder_calc.discretizedImageArray, features
 
 
 def pyradiomics_glcm(image_array, low_bound, high_bound, bin_count, symmetricalGLCM, angle=None, distance=1):
@@ -114,6 +183,7 @@ def pyradiomics_glcm(image_array, low_bound, high_bound, bin_count, symmetricalG
     
     return glcm_calc.P_glcm, features
 
+
 def pyradiomics_glrlm(image_array, low_bound, high_bound, bin_count, angle=None):
     """
     Calculate GLRLM (Gray Level Run Length Matrix) features.
@@ -204,3 +274,4 @@ def pyradiomics_glrlm(image_array, low_bound, high_bound, bin_count, angle=None)
     }
     
     return glrlm_calc.P_glrlm, features
+
