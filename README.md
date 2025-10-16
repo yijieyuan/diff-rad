@@ -7,8 +7,8 @@ A differentiable computing package for radiomics feature extraction from medical
 ### Currently Supported Features
 
 - **GLCM** (Gray Level Co-occurrence Matrix)
-- **GLRLM** (Gray Level Run Length Matrix) - *Upcoming*
-- **Histogram** - *Upcoming*
+- **GLRLM** (Gray Level Run Length Matrix)
+- **First Order**
 
 Refer to `./test/` for example usage.
 
@@ -33,15 +33,17 @@ Please refer to `./pyradiomics_api.py` and `./test/{glcm,glrlm}/test_featurecomp
 ./
 ├── img/                          # Example demonstration images
 ├── pyradiomics-master/           # Modified PyRadiomics package
-├── diffglcm.py                     # Proposed differentiable GLCM algorithm
+├── diffglcm.py                   # Proposed algorithm for differentiable GLCM computation
+├── diffglrlm.py                  # Proposed algorithm for differentiable GLRLM computation
+├── diffhist.py                   # Proposed algorithm for differentiable Histogram and First-order features computation 
 ├── kdeglcm.py                    # KDE-based GLCM implementation
 └── test/
-    ├── glcm/
-    │   ├── test_feature_computing.ipynb   # Validate differentiable GLCM implementation
-    │   ├── test_gradients.ipynb          # Verify gradient computation
-    │   └── test_speed.ipynb              # Batch processing speed comparisons
-    └── glrlm/
-        └── test_feature_computing.ipynb  # Validate GLRLM features against baseline results
+    ├── test_feature_computer_first_order.ipynb   # Validate differentiable Histogram implementation
+    ├── test_feature_computer_glcm.ipynb   # Validate differentiable GLCM implementation
+    ├── test_feature_computer_glrlm.ipynb   # Validate differentiable GLRLM implementation
+    ├── test_gradients_glcm.ipynb          # Verify gradient computation for DiffGLCM
+    └── test_speed_glcm.ipynb              # Batch processing speed comparisons for DiffGLCM
+
 ```
 
 ## Citation
