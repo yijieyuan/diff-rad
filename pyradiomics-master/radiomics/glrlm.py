@@ -168,10 +168,10 @@ class RadiomicsGLRLM(base.RadiomicsFeaturesBase):
     jvector = numpy.arange(1, self.P_glrlm.shape[2] + 1, dtype=numpy.float64)  # shape (Nr,)
 
     # Delete columns that run lengths not present in the ROI
-    emptyRunLenghts = numpy.where(numpy.sum(pr, (0, 2)) == 0)
-    self.P_glrlm = numpy.delete(self.P_glrlm, emptyRunLenghts, 2)
-    jvector = numpy.delete(jvector, emptyRunLenghts)
-    pr = numpy.delete(pr, emptyRunLenghts, 1)
+    # emptyRunLenghts = numpy.where(numpy.sum(pr, (0, 2)) == 0)
+    # self.P_glrlm = numpy.delete(self.P_glrlm, emptyRunLenghts, 2)
+    # jvector = numpy.delete(jvector, emptyRunLenghts)
+    # pr = numpy.delete(pr, emptyRunLenghts, 1)
 
     self.coefficients['pr'] = pr
     self.coefficients['pg'] = pg

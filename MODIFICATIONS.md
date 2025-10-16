@@ -94,7 +94,7 @@
 
 3. **Lines 164-167:** Modified coefficients computation for complete matrices
 
-   
+4. **Lines 170-174:** Commented for preserving complete GLRLM matrix
 
 **Installation Steps (Windows):**
 
@@ -105,3 +105,5 @@ cd path/to/pyradiomics-master
 pip install -r requirements.txt (if needed)
 python setup.py install
 ```
+
+**Last Updated: 2025/10/16**

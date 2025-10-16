@@ -172,6 +172,8 @@ def pyradiomics_glrlm(image_array, low_bound, high_bound, bin_count, angle=None)
             
         # Select specific angle matrix
         glrlm_calc.P_glrlm = glrlm_calc.P_glrlm[0, :, :, angle_idx][None, :, :, None]
+        glrlm_calc.Nr = np.sum(glrlm_calc.P_glrlm, (1, 2))
+        glrlm_calc.coefficients['Nr'] = glrlm_calc.Nr
         
         # Direction mapping for display
         arrows = {(1,1): "↘", (1,0): "↓", (1,-1): "↙", (0,1): "→"}
