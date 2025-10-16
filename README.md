@@ -25,7 +25,7 @@ All modifications are documented in `MODIFICATION.MD`.
 
 **Installation:** If you want to use this modified PyRadiomics, you need to uninstall your previous PyRadiomics installation and reinstall this modified version. Refer to the installation steps for Windows in `MODIFICATION.md`.
 
-Please refer to `./pyradiomics_api.py` and `./test/{glcm,glrlm}/test_featurecomputer.ipynb` for usage examples of the modified package for image binning and GLCM/GLRLM feature computation. 
+Please refer to `./pyradiomics_api.py` and `./test/test_feature_computer_{first_order, glcm, glrlm}.ipynb` for usage examples of the modified package for image binning and feature computation. 
 
 ## Project Structure
 
