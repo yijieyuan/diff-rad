@@ -31,7 +31,7 @@ Please refer to `./pyradiomics_api.py` and `./test/test_feature_computer_{first_
 
 ```
 ./
-├── img/                          # Example demonstration images
+├── assets/                       # Example demonstration images
 ├── pyradiomics-master/           # Modified PyRadiomics package
 ├── diffglcm.py                   # Proposed algorithm for differentiable GLCM computation
 ├── diffglrlm.py                  # Proposed algorithm for differentiable GLRLM computation

@@ -2,7 +2,7 @@ import numpy as np
 import SimpleITK as sitk
 
 from PIL import Image
-from radiomics import firstorder, glcm, glrlm
+from radiomics import firstorder, glcm, glrlm, gldm, ngtdm
 
 def pyradiomics_firstorder(image_array, low_bound, high_bound, bin_count, voxel_array_shift=0):
     """
@@ -275,3 +275,135 @@ def pyradiomics_glrlm(image_array, low_bound, high_bound, bin_count, angle=None)
     
     return glrlm_calc.P_glrlm, features
 
+
+def pyradiomics_gldm(image_array, low_bound, high_bound, bin_count, gldm_a=0):
+    """
+    Calculate GLDM (Gray Level Dependence Matrix) features.
+
+    Parameters:
+    -----------
+    image_array : numpy.ndarray
+        Input image array
+    low_bound : float
+        Lower bound for binning
+    high_bound : float
+        Upper bound for binning
+    bin_count : int
+        Number of bins for discretization
+    gldm_a : float, optional
+        Alpha threshold: a neighbour is dependent if |i-j| <= gldm_a. Default is 0.
+
+    Returns:
+    --------
+    tuple: (P_gldm, features)
+        - P_gldm : numpy.ndarray - GLDM matrix, shape (1, Ng, Nd)
+            Axes:
+              axis 0 (size 1) : collapsed voxel/batch dimension
+              axis 1 (size Ng): gray level index i — number of distinct gray
+                                levels present in the ROI after binning; empty
+                                gray levels are removed, so Ng <= bin_count
+              axis 2 (size Nd): dependence count index j — ranges from 1 to
+                                the maximum dependence count observed in the
+                                ROI; empty dependence sizes are removed
+            Entry P_gldm[0, i, j] counts the number of voxels whose
+            discretized gray level is i and that have exactly (j+1) dependent
+            neighbours. A neighbour is considered dependent if
+            |gray_level_center - gray_level_neighbour| <= gldm_a.
+        - features : dict - GLDM feature values
+    """
+    image = sitk.GetImageFromArray(image_array)
+    mask = sitk.GetImageFromArray(np.ones(image_array.shape, dtype=np.int32))
+
+    settings = {
+        'lowBound': low_bound,
+        'highBound': high_bound,
+        'binCount': bin_count,
+        'gldm_a': gldm_a,
+        'force2D': False,
+    }
+
+    gldm_calc = gldm.RadiomicsGLDM(image, mask, **settings)
+    gldm_calc.enableAllFeatures()
+    gldm_calc.execute()
+
+    features = {
+        'SmallDependenceEmphasis': gldm_calc.getSmallDependenceEmphasisFeatureValue(),
+        'LargeDependenceEmphasis': gldm_calc.getLargeDependenceEmphasisFeatureValue(),
+        'GrayLevelNonUniformity': gldm_calc.getGrayLevelNonUniformityFeatureValue(),
+        'DependenceNonUniformity': gldm_calc.getDependenceNonUniformityFeatureValue(),
+        'DependenceNonUniformityNormalized': gldm_calc.getDependenceNonUniformityNormalizedFeatureValue(),
+        'GrayLevelVariance': gldm_calc.getGrayLevelVarianceFeatureValue(),
+        'DependenceVariance': gldm_calc.getDependenceVarianceFeatureValue(),
+        'DependenceEntropy': gldm_calc.getDependenceEntropyFeatureValue(),
+        'LowGrayLevelEmphasis': gldm_calc.getLowGrayLevelEmphasisFeatureValue(),
+        'HighGrayLevelEmphasis': gldm_calc.getHighGrayLevelEmphasisFeatureValue(),
+        'SmallDependenceLowGrayLevelEmphasis': gldm_calc.getSmallDependenceLowGrayLevelEmphasisFeatureValue(),
+        'SmallDependenceHighGrayLevelEmphasis': gldm_calc.getSmallDependenceHighGrayLevelEmphasisFeatureValue(),
+        'LargeDependenceLowGrayLevelEmphasis': gldm_calc.getLargeDependenceLowGrayLevelEmphasisFeatureValue(),
+        'LargeDependenceHighGrayLevelEmphasis': gldm_calc.getLargeDependenceHighGrayLevelEmphasisFeatureValue(),
+    }
+
+    return gldm_calc.P_gldm, features
+
+
+def pyradiomics_ngtdm(image_array, low_bound, high_bound, bin_count):
+    """
+    Calculate NGTDM (Neighbouring Gray Tone Difference Matrix) features.
+
+    Parameters:
+    -----------
+    image_array : numpy.ndarray
+        Input image array
+    low_bound : float
+        Lower bound for binning
+    high_bound : float
+        Upper bound for binning
+    bin_count : int
+        Number of bins for discretization
+
+    Returns:
+    --------
+    tuple: (P_ngtdm, features)
+        - P_ngtdm : numpy.ndarray - NGTDM matrix, shape (1, Ng, 3)
+            Axes:
+              axis 0 (size 1) : collapsed voxel/batch dimension
+              axis 1 (size Ng): gray level index i — number of distinct gray
+                                levels present in the ROI; empty gray levels
+                                (n_i == 0) are removed, so Ng <= bin_count
+              axis 2 (size 3) : three quantities per gray level:
+                [0] n_i         : number of voxels with gray level i that have
+                                  at least one valid neighbour within
+                                  Chebyshev distance 1 (up to 8 in 2D / 26 in 3D)
+                [1] s_i         : summed neighbourhood difference for gray
+                                  level i — sum over all n_i voxels of
+                                  |i - mean_neighbourhood_gray_level|.
+                                  Captures how much the local average differs
+                                  from the voxel's own gray level.
+                [2] gray_level_i: the actual discretized gray level value for
+                                  bin i (used as ivector in feature formulas,
+                                  e.g. coarseness, contrast, busyness)
+        - features : dict - NGTDM feature values
+    """
+    image = sitk.GetImageFromArray(image_array)
+    mask = sitk.GetImageFromArray(np.ones(image_array.shape, dtype=np.int32))
+
+    settings = {
+        'lowBound': low_bound,
+        'highBound': high_bound,
+        'binCount': bin_count,
+        'force2D': False,
+    }
+
+    ngtdm_calc = ngtdm.RadiomicsNGTDM(image, mask, **settings)
+    ngtdm_calc.enableAllFeatures()
+    ngtdm_calc.execute()
+
+    features = {
+        'Coarseness': ngtdm_calc.getCoarsenessFeatureValue(),
+        'Contrast': ngtdm_calc.getContrastFeatureValue(),
+        'Busyness': ngtdm_calc.getBusynessFeatureValue(),
+        'Complexity': ngtdm_calc.getComplexityFeatureValue(),
+        'Strength': ngtdm_calc.getStrengthFeatureValue(),
+    }
+
+    return ngtdm_calc.P_ngtdm, features
