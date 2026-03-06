@@ -14,3 +14,4 @@
 - Never overwrite old versions in paper-status.md, only append new ones
 - Keep each summary under 15 lines
 - my-writing-style.md entries should be short imperative bullets
+- Never add "Co-Authored-By: Claude" lines to git commits
