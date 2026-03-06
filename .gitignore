@@ -3,6 +3,7 @@ __pycache__/
 *.pyo
 .claude/
 claude/
+CLAUDE.md
 dev/
 latex/
 .DS_Store
