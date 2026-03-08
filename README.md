@@ -1,14 +1,14 @@
 # DiffRad
 
-A differentiable computing package for radiomics feature extraction from medical images.
+An open-source library based on PyTorch for differentiable computation of radiomic features from medical images.
 
-## Differentiable Radiomics Computing
+## Supported Feature Families
 
-### Currently Supported Features
-
-- **GLCM** (Gray Level Co-occurrence Matrix)
-- **GLRLM** (Gray Level Run Length Matrix)
-- **First Order**
+- **First-Order Statistics** (Histogram) — 19 features
+- **GLCM** (Gray Level Co-occurrence Matrix) — 24 features
+- **GLRLM** (Gray Level Run Length Matrix) — 16 features
+- **GLDM** (Gray Level Dependence Matrix) — 14 features
+- **NGTDM** (Neighbouring Gray Tone Difference Matrix) — 5 features
 
 Refer to `./test/` for example usage.
 
@@ -16,34 +16,31 @@ Refer to `./test/` for example usage.
 
 For better flexibility in PyRadiomics usage, we modify the PyRadiomics code to provide:
 
-1. **Access to intermediate computation steps** - Access to matrices before feature computation
-2. **Direction-specific feature computation** - Compute features for individual directions rather than using averaged values across all directions. PyRadiomics computes GLCM and GLRLM using 4 directions with distance 1 by default; use `angle=None` to replicate this behavior.
-3. **Customized image discretization** - Enhanced control over binning parameters
-4. **Full mask support** - Allow complete mask usage (fixed in PyRadiomics 3.1.0)
+1. **Access to intermediate computation steps** — access to matrices before feature computation
+2. **Direction-specific feature computation** — compute features for individual directions rather than using averaged values across all directions. PyRadiomics computes GLCM and GLRLM using 4 directions with distance 1 by default; use `angle=None` to replicate this behavior.
+3. **Customized image discretization** — enhanced control over binning parameters
+4. **Full mask support** — allow complete mask usage (fixed in PyRadiomics 3.1.0)
 
-All modifications are documented in `MODIFICATION.MD`. 
+All modifications are documented in `MODIFICATIONS.md`.
 
-**Installation:** If you want to use this modified PyRadiomics, you need to uninstall your previous PyRadiomics installation and reinstall this modified version. Refer to the installation steps for Windows in `MODIFICATION.md`.
+**Installation:** If you want to use this modified PyRadiomics, you need to uninstall your previous PyRadiomics installation and reinstall this modified version. Refer to the installation steps for Windows in `MODIFICATIONS.md`.
 
-Please refer to `./pyradiomics_api.py` and `./test/test_feature_computer_{first_order, glcm, glrlm}.ipynb` for usage examples of the modified package for image binning and feature computation. 
+Please refer to `./pyradiomics_api.py` and `./test/test_feature_computer_{first_order, glcm, glrlm, gldm}.ipynb` for usage examples of the modified package for image binning and feature computation.
 
 ## Project Structure
 
 ```
 ./
-├── assets/                       # Example demonstration images
+├── diffhist.py                   # Differentiable First-Order Statistics
+├── diffglcm.py                   # Differentiable GLCM
+├── diffglrlm.py                  # Differentiable GLRLM
+├── diffgldm.py                   # Differentiable GLDM
+├── diffngtdm.py                  # Differentiable NGTDM
+├── kdeglcm.py                    # KDE-based GLCM (baseline)
+├── pyradiomics_api.py            # Wrapper for modified PyRadiomics
 ├── pyradiomics-master/           # Modified PyRadiomics package
-├── diffglcm.py                   # Proposed algorithm for differentiable GLCM computation
-├── diffglrlm.py                  # Proposed algorithm for differentiable GLRLM computation
-├── diffhist.py                   # Proposed algorithm for differentiable Histogram and First-order features computation 
-├── kdeglcm.py                    # KDE-based GLCM implementation
-└── test/
-    ├── test_feature_computer_first_order.ipynb   # Validate differentiable Histogram implementation
-    ├── test_feature_computer_glcm.ipynb   # Validate differentiable GLCM implementation
-    ├── test_feature_computer_glrlm.ipynb   # Validate differentiable GLRLM implementation
-    ├── test_gradients_glcm.ipynb          # Verify gradient computation for DiffGLCM
-    └── test_speed_glcm.ipynb              # Batch processing speed comparisons for DiffGLCM
-
+├── assets/                       # Demo images and fonts
+└── test/                         # Accuracy, Jacobian, optimization, and speed benchmarks
 ```
 
 ## Citation
