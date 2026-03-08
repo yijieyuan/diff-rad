@@ -2,6 +2,12 @@
 
 An open-source library based on PyTorch for differentiable computation of radiomic features from medical images.
 
+<p align="center">
+  <img src="Differentiable GLRLM.gif" alt="Differentiable GLRLM" width="600">
+  <br>
+  <em>Differentiable GLRLM.</em>
+</p>
+
 ## Supported Feature Families
 
 - **First-Order Statistics** (Histogram) — 19 features
