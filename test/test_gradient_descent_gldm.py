@@ -33,8 +33,11 @@ from diffgldm import DiffGLDM
 # ─── Configuration ────────────────────────────────────────────────────────────
 IMG_SIZE   = 32
 Ng         = 8            # default: 32  (DiffGLDM Ng)
-Nd         = 9            # default: 9   (DiffGLDM Nd)
-ALPHA      = 10           # default: 10  (DiffGLDM alpha)
+DISTANCE   = 1            # default: 1   (DiffGLDM distance — 1→8 neighbors, 2→24 neighbors)
+Nd         = (2 * DISTANCE + 1) ** 2   # derived: number of dependency bins
+ALPHA1     = 10           # default: 10  (DiffGLDM alpha1 — B_i quantization)
+ALPHA2     = 10           # default: 10  (DiffGLDM alpha2 — W_j dependency-count quantization)
+ALPHA3     = 10           # default: 10  (DiffGLDM alpha3 — per-neighbor dependency detection)
 N_STEPS    = 500
 SAVE_EVERY = 10
 LR         = 0.2
@@ -72,8 +75,8 @@ ref_img_np   = np.array(img, dtype=np.float32) / 255.0
 target_image = torch.from_numpy(ref_img_np).to(device).unsqueeze(0).unsqueeze(0)
 
 module = DiffGLDM(
-    low_bound=0, high_bound=1, Ng=Ng, Nd=Nd,
-    alpha_threshold=0, alpha=ALPHA, differentiable=True
+    low_bound=0, high_bound=1, Ng=Ng, distance=DISTANCE,
+    alpha_threshold=0, alpha1=ALPHA1, alpha2=ALPHA2, alpha3=ALPHA3, differentiable=True
 ).to(device)
 
 with torch.no_grad():
@@ -148,7 +151,7 @@ def render_frame(step, x_img, cur_feat, tgt_feat, cur_mat_np, loss):
 
 # ─── Optimisation ─────────────────────────────────────────────────────────────
 param     = torch.randn(1, 1, IMG_SIZE, IMG_SIZE, device=device, requires_grad=True)
-optimizer = torch.optim.Adam([param], lr=LR)
+optimizer = torch.optim.AdamW([param], lr=LR)
 frames    = []
 
 print(f"Optimising random image → GLDM target  ({N_STEPS} steps, device={device})")

@@ -26,7 +26,9 @@ from diffgldm import DiffGLDM
 # ── Config ─────────────────────────────────────────────────────────────────────
 IMG_SIZE         = 64
 Ng               = 16
-ALPHA            = 10
+ALPHA1           = 10    # B_i quantization sharpness
+ALPHA2           = 10    # W_j (dependency-count bin) quantization sharpness
+ALPHA3           = 10    # per-neighbor dependency detection sharpness
 DELTA            = 1.0 / Ng
 CHUNK            = 256
 FEATURES_PER_ROW = 2
@@ -49,7 +51,7 @@ print(f"Device: {device}\n")
 
 module = DiffGLDM(
     low_bound=0, high_bound=1, Ng=Ng,
-    alpha=ALPHA, differentiable=True
+    alpha1=ALPHA1, alpha2=ALPHA2, alpha3=ALPHA3, differentiable=True
 ).to(device)
 
 img_pil = Image.open(IMG_PATH).convert('L').resize((IMG_SIZE, IMG_SIZE))

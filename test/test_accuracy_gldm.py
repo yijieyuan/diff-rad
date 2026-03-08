@@ -26,7 +26,8 @@ image_array = np.array(img, dtype=np.float32) / 255.0
 image_tensor = torch.from_numpy(image_array).to(device).unsqueeze(0).unsqueeze(0)
 
 Ng = 16
-Nd = 9
+DISTANCE = 1
+Nd = (2 * DISTANCE + 1) ** 2   # derived: number of dependency bins
 low_bound = 0.0
 high_bound = 1.0
 gldm_a = 0
@@ -59,11 +60,12 @@ pyrad_vals = np.array([pyrad_features[n][0] for n in diff_feature_names])
 
 # ── Helper ────────────────────────────────────────────────────────────────────
 
-def compute_errors(alpha, differentiable):
+def compute_errors(alpha1, differentiable):
     model = DiffGLDM(
         low_bound=low_bound, high_bound=high_bound,
-        Ng=Ng, Nd=Nd, alpha_threshold=gldm_a,
-        alpha=alpha, differentiable=differentiable
+        Ng=Ng, distance=DISTANCE, alpha_threshold=gldm_a,
+        alpha1=alpha1, alpha2=alpha1, alpha3=alpha1,
+        precompute=True, differentiable=differentiable
     ).to(device)
     with torch.no_grad():
         _, diff_features = model(image_tensor)
