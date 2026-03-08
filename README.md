@@ -5,7 +5,7 @@ An open-source library based on PyTorch for differentiable computation of radiom
 <p align="center">
   <img src="Differentiable GLRLM.gif" alt="Differentiable GLRLM" width="600">
   <br>
-  <em>Differentiable GLRLM.</em>
+  <em>Illustration of the differentiable GLRLM algorithm.</em>
 </p>
 
 ## Supported Feature Families
