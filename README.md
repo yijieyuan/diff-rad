@@ -1,4 +1,4 @@
-# DiffRad
+# DiffRAD
 
 An open-source library based on PyTorch for differentiable computation of radiomic features from medical images.
 
@@ -31,16 +31,16 @@ Please refer to `./pyradiomics_api.py` and `./test/test_feature_computer_{first_
 
 ```
 ./
+├── test/                         # Accuracy, Jacobian, optimization, and speed benchmarks
+├── assets/                       # Demo images and fonts
+├── pyradiomics-master/           # Modified PyRadiomics package
 ├── diffhist.py                   # Differentiable First-Order Statistics
 ├── diffglcm.py                   # Differentiable GLCM
 ├── diffglrlm.py                  # Differentiable GLRLM
 ├── diffgldm.py                   # Differentiable GLDM
 ├── diffngtdm.py                  # Differentiable NGTDM
 ├── kdeglcm.py                    # KDE-based GLCM (baseline)
-├── pyradiomics_api.py            # Wrapper for modified PyRadiomics
-├── pyradiomics-master/           # Modified PyRadiomics package
-├── assets/                       # Demo images and fonts
-└── test/                         # Accuracy, Jacobian, optimization, and speed benchmarks
+└── pyradiomics_api.py            # Wrapper for modified PyRadiomics
 ```
 
 ## Citation
