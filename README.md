@@ -3,7 +3,7 @@
 An open-source library based on PyTorch for differentiable computation of radiomic features from medical images.
 
 <p align="center">
-  <img src="Differentiable GLRLM.gif" alt="Differentiable GLRLM" width="600">
+  <img src="assets/Differentiable GLRLM.gif" alt="Differentiable GLRLM" width="600">
   <br>
   <em>Illustration of the differentiable GLRLM algorithm.</em>
 </p>
