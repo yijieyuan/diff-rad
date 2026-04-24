@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 *.pyo
+.vscode/
 .claude/
 claude/
 CLAUDE.md
