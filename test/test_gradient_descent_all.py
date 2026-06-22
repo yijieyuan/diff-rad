@@ -14,7 +14,7 @@ Family name appears as a row label (ylabel) on the target image column.
 Loss curves are collected in a compact bottom row with family titles.
 
 Settings : IMG_SIZE=32, Ng=8, alpha=10
-Output   : test/gifs/all.png
+Output   : test/gifs/all_optimization.png
 """
 
 import os
@@ -44,12 +44,18 @@ Ng       = 8
 ALPHA    = 10
 N_STEPS  = 500
 LR       = 0.2
+SEED     = 0
 
 IMG_PATH = os.path.join(os.path.dirname(__file__), '..', 'assets', 'cameraman.png')
-OUT_PATH = os.path.join(os.path.dirname(__file__), 'gifs', 'all.png')
+OUT_PATH = os.path.join(os.path.dirname(__file__), 'gifs', 'all_optimization.png')
 os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
 
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+
+torch.manual_seed(SEED)
+if torch.cuda.is_available():
+    torch.cuda.manual_seed_all(SEED)
+np.random.seed(SEED)
 
 img_pil    = Image.open(IMG_PATH).convert('L').resize((IMG_SIZE, IMG_SIZE))
 ref_img_np = np.array(img_pil, dtype=np.float32) / 255.0
@@ -147,6 +153,9 @@ def run_hist():
     tgt_np    = norm_hist(tgt_hard)[0, 0].cpu().numpy()
     tgt_f     = tgt_feat_t[0, :, 0].cpu().numpy()
 
+    torch.manual_seed(SEED)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(SEED)
     param = torch.randn(1, 1, IMG_SIZE, IMG_SIZE, device=device, requires_grad=True)
     with torch.no_grad():
         init_hard, init_feat_t = mod_h(torch.sigmoid(param))
@@ -168,11 +177,12 @@ def run_hist():
         opt_hard, opt_feat_t = mod_h(torch.sigmoid(param))
     opt_np = norm_hist(opt_hard)[0, 0].detach().cpu().numpy()
     opt_f  = opt_feat_t[0, :, 0].cpu().numpy()
+    opt_img_np = torch.sigmoid(param)[0, 0].detach().cpu().numpy()
 
     return dict(title='First-Order', mat_type='1d',
                 xlabel='Gray level', ylabel='Probability',
                 tgt=tgt_np, init=init_np, opt=opt_np, losses=losses,
-                init_f=init_f, tgt_f=tgt_f, opt_f=opt_f, names=HIST_NAMES)
+                init_f=init_f, tgt_f=tgt_f, opt_f=opt_f, opt_img=opt_img_np, names=HIST_NAMES)
 
 
 def run_glcm():
@@ -188,6 +198,9 @@ def run_glcm():
     tgt_np = tgt_hard[0, 0, :, :, 0].cpu().numpy()
     tgt_f  = tgt_feat_t[0, :, 0].cpu().numpy()
 
+    torch.manual_seed(SEED)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(SEED)
     param = torch.randn(1, 1, IMG_SIZE, IMG_SIZE, device=device, requires_grad=True)
     with torch.no_grad():
         init_hard, init_feat_t = mod_h(torch.sigmoid(param), OR, OC)
@@ -209,11 +222,12 @@ def run_glcm():
         opt_hard, opt_feat_t = mod_h(torch.sigmoid(param), OR, OC)
     opt_np = opt_hard[0, 0, :, :, 0].cpu().numpy()
     opt_f  = opt_feat_t[0, :, 0].cpu().numpy()
+    opt_img_np = torch.sigmoid(param)[0, 0].detach().cpu().numpy()
 
     return dict(title='GLCM', mat_type='2d',
                 xlabel='Gray level j', ylabel='Gray level i',
                 tgt=tgt_np, init=init_np, opt=opt_np, losses=losses,
-                init_f=init_f, tgt_f=tgt_f, opt_f=opt_f, names=GLCM_NAMES)
+                init_f=init_f, tgt_f=tgt_f, opt_f=opt_f, opt_img=opt_img_np, names=GLCM_NAMES)
 
 
 def run_glrlm():
@@ -233,6 +247,9 @@ def run_glrlm():
     tgt_np   = norm_glrlm(tgt_hard)[0, :, :, 0].cpu().numpy()
     tgt_f    = tgt_feat_t[0, :, 0].cpu().numpy()
 
+    torch.manual_seed(SEED)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(SEED)
     param = torch.randn(1, 1, IMG_SIZE, IMG_SIZE, device=device, requires_grad=True)
     with torch.no_grad():
         init_hard, init_feat_t = mod_h(torch.sigmoid(param), OR, OC)
@@ -254,11 +271,12 @@ def run_glrlm():
         opt_hard, opt_feat_t = mod_h(torch.sigmoid(param), OR, OC)
     opt_np = norm_glrlm(opt_hard)[0, :, :, 0].detach().cpu().numpy()
     opt_f  = opt_feat_t[0, :, 0].cpu().numpy()
+    opt_img_np = torch.sigmoid(param)[0, 0].detach().cpu().numpy()
 
     return dict(title='GLRLM', mat_type='2d',
                 xlabel='Run length r', ylabel='Gray level i',
                 tgt=tgt_np, init=init_np, opt=opt_np, losses=losses,
-                init_f=init_f, tgt_f=tgt_f, opt_f=opt_f, names=GLRLM_NAMES)
+                init_f=init_f, tgt_f=tgt_f, opt_f=opt_f, opt_img=opt_img_np, names=GLRLM_NAMES)
 
 
 def run_gldm():
@@ -276,6 +294,9 @@ def run_gldm():
     tgt_np   = norm_gldm(tgt_hard)[0].cpu().numpy()
     tgt_f    = tgt_feat_t[0].cpu().numpy()
 
+    torch.manual_seed(SEED)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(SEED)
     param = torch.randn(1, 1, IMG_SIZE, IMG_SIZE, device=device, requires_grad=True)
     with torch.no_grad():
         init_hard, init_feat_t = mod_h(torch.sigmoid(param))
@@ -297,11 +318,12 @@ def run_gldm():
         opt_hard, opt_feat_t = mod_h(torch.sigmoid(param))
     opt_np = norm_gldm(opt_hard)[0].detach().cpu().numpy()
     opt_f  = opt_feat_t[0].cpu().numpy()
+    opt_img_np = torch.sigmoid(param)[0, 0].detach().cpu().numpy()
 
     return dict(title='GLDM', mat_type='2d',
                 xlabel='Dependency count j', ylabel='Gray level i',
                 tgt=tgt_np, init=init_np, opt=opt_np, losses=losses,
-                init_f=init_f, tgt_f=tgt_f, opt_f=opt_f, names=GLDM_NAMES)
+                init_f=init_f, tgt_f=tgt_f, opt_f=opt_f, opt_img=opt_img_np, names=GLDM_NAMES)
 
 
 def run_ngtdm():
@@ -317,6 +339,9 @@ def run_ngtdm():
     tgt_np   = norm_ngtdm(hs, hn)[0].cpu().numpy()
     tgt_f    = tgt_feat_t[0].cpu().numpy()
 
+    torch.manual_seed(SEED)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(SEED)
     param = torch.randn(1, 1, IMG_SIZE, IMG_SIZE, device=device, requires_grad=True)
     with torch.no_grad():
         is_, in_, init_feat_t = mod_h(torch.sigmoid(param))
@@ -338,11 +363,12 @@ def run_ngtdm():
         os_, on_, opt_feat_t = mod_h(torch.sigmoid(param))
     opt_np = norm_ngtdm(os_, on_)[0].detach().cpu().numpy()
     opt_f  = opt_feat_t[0].cpu().numpy()
+    opt_img_np = torch.sigmoid(param)[0, 0].detach().cpu().numpy()
 
     return dict(title='NGTDM', mat_type='1d',
                 xlabel='Gray level i', ylabel='Norm. s(i)',
                 tgt=tgt_np, init=init_np, opt=opt_np, losses=losses,
-                init_f=init_f, tgt_f=tgt_f, opt_f=opt_f, names=NGTDM_NAMES)
+                init_f=init_f, tgt_f=tgt_f, opt_f=opt_f, opt_img=opt_img_np, names=NGTDM_NAMES)
 
 
 # ── Run ────────────────────────────────────────────────────────────────────────
@@ -363,7 +389,7 @@ for runner in [run_hist, run_glcm, run_glrlm, run_gldm, run_ngtdm]:
 
 import matplotlib.ticker as ticker
 
-COL_TITLES = ['Image', 'Initial  /  Optimized  /  Target', 'Loss', 'Features']
+COL_TITLES = ['Target', 'Output', 'Initial  /  Optimized  /  Target', 'Loss', 'Features']
 
 
 def clean_ax(ax):
@@ -382,7 +408,7 @@ def top_ylabel(ax, text):
 # are all the same square size (_sq × _sq in physical inches).
 # COL_W[1] = 3 × _sq  so each sub-panel == image in width and height.
 # Constraint: _sq = ROW_H × FIG_H / FIG_W
-FIG_W, FIG_H = 14.0, 11.0
+FIG_W, FIG_H = 15.5, 11.0
 fig = plt.figure(figsize=(FIG_W, FIG_H))
 
 # ── Manual per-column and per-row gap control ──────────────────────────────────
@@ -398,10 +424,10 @@ ROW_GAP   = _gap_mult * ROW_H
 # _sq: one square cell side in figure-x fraction  (same physical size for image and each sub-panel)
 # Physical: _sq × FIG_W = ROW_H × FIG_H  →  each sub-panel is square and == image
 _sq       = ROW_H * FIG_H / FIG_W
-COL_GAP   = [0.025, 0.035, 0.035]          # gap right of cols 0, 1, 2
+COL_GAP   = [0.018, 0.025, 0.035, 0.035]   # gap right of cols 0, 1, 2, 3
 _loss_w   = 0.085                           # loss column width (wider, not squeezed)
-_fixed    = L_MARGIN + _sq + COL_GAP[0] + 3*_sq + COL_GAP[1] + _loss_w + COL_GAP[2]
-COL_W     = [_sq, 3.5*_sq, _loss_w, 1.0 - _fixed - 0.02]  # col 3 gets remaining space
+_fixed    = L_MARGIN + _sq + COL_GAP[0] + _sq + COL_GAP[1] + 3*_sq + COL_GAP[2] + _loss_w + COL_GAP[3]
+COL_W     = [_sq, _sq, 3.5*_sq, _loss_w, 1.0 - _fixed - 0.02]  # col 4 gets remaining space
 
 # Compute left edges of each column
 col_lefts = [L_MARGIN]
@@ -416,12 +442,13 @@ def make_axes(col, rows=range(5)):
             for r in rows]
 
 axes_img  = make_axes(0)
-axes_mat  = make_axes(1)
-axes_loss = make_axes(2)
-axes_feat = make_axes(3)
+axes_out  = make_axes(1)
+axes_mat  = make_axes(2)
+axes_loss = make_axes(3)
+axes_feat = make_axes(4)
 
 # Column headers on row 0 only
-for ax, hdr in zip([axes_img[0], axes_mat[0], axes_loss[0], axes_feat[0]], COL_TITLES):
+for ax, hdr in zip([axes_img[0], axes_out[0], axes_mat[0], axes_loss[0], axes_feat[0]], COL_TITLES):
     t = ax.set_title(hdr, fontsize=FS_COL, fontweight='bold', pad=24)
     apply_outline(t)
 
@@ -437,6 +464,7 @@ for row, res in enumerate(results):
     init_f   = res['init_f']
     tgt_f    = res['tgt_f']
     opt_f    = res['opt_f']
+    opt_img  = res['opt_img']
     losses   = res['losses']
 
     vmax = max(tgt.max(), init.max(), opt.max()) * 1.05
@@ -450,7 +478,13 @@ for row, res in enumerate(results):
                         rotation=90, va='center')
     apply_outline(lbl)
 
-    # ── Col 1: Combined matrix panel (no in-panel text labels) ───────────────
+    # ── Col 1: Optimized output image ─────────────────────────────────────────
+    ax = axes_out[row]
+    ax.imshow(opt_img, cmap='gray', vmin=0, vmax=1, aspect='equal')
+    ax.set_xticks([]); ax.set_yticks([])
+    for sp in ax.spines.values(): sp.set_visible(False)
+
+    # ── Col 2: Combined matrix panel (no in-panel text labels) ───────────────
     ax = axes_mat[row]
     if mat_type == '2d':
         h  = tgt.shape[0]          # rows = Ng (always 8)
